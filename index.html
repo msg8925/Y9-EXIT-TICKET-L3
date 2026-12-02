@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exit Ticket: Functions</title>
+<style>
+  :root {
+    --bg: #F6F7F4; --card: #FFFFFF; --ink: #1B2B5E; --soft: #4A5568; --line: #D5DCE6;
+    --accent: #0B7A70; --accent-soft: #E6F4F2; --code-bg: #14213D; --code-ink: #E8EEF6; --kw: #5FD4C4;
+    --good: #0B7A70; --good-bg: #E6F4F2; --bad: #A4441F; --bad-bg: #FBEDE6; --pick: #EEF1F6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #111A33; --card: #1B2645; --ink: #EEF1F6; --soft: #BFC8DA; --line: #33406A;
+      --accent: #5FD4C4; --accent-soft: #173B44; --code-bg: #0B1226; --pick: #24305A;
+      --good: #5FD4C4; --good-bg: #173B44; --bad: #F4A27E; --bad-bg: #3A2320; color-scheme: dark; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 "Segoe UI", Roboto, Arial, sans-serif;
+         padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  main { max-width: 720px; margin: 0 auto; padding-block: 28px 48px; display: flex; flex-direction: column; gap: 18px; }
+  .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin: 0; }
+  h1 { font-family: Georgia, serif; font-size: 30px; line-height: 1.2; margin: 4px 0 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+  pre { margin: 0; background: var(--code-bg); color: var(--code-ink); border-radius: 10px; padding: 16px 18px; overflow-x: auto;
+        font: 15px/1.6 Consolas, "Courier New", monospace; }
+  .kw { color: var(--kw); }
+  label.name { font-weight: 600; display: flex; flex-direction: column; gap: 6px; }
+  input[type=text], textarea { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; width: 100%; }
+  textarea { min-height: 80px; resize: vertical; }
+  .q { font-weight: 700; margin: 0; }
+  .opts { display: flex; flex-direction: column; gap: 8px; }
+  .opt { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; cursor: pointer; }
+  .opt:has(input:checked) { background: var(--pick); border-color: var(--accent); }
+  .opt code { font: 15px Consolas, "Courier New", monospace; white-space: pre-wrap; }
+  .fb { border-radius: 8px; padding: 10px 12px; margin: 0; }
+  .fb.good { background: var(--good-bg); color: var(--good); }
+  .fb.bad { background: var(--bad-bg); color: var(--bad); }
+  button { font: inherit; font-weight: 700; color: #FFFFFF; background: #0B7A70; border: 0; border-radius: 10px; padding: 12px 20px; cursor: pointer; align-self: flex-start; }
+  button:disabled { opacity: .55; cursor: default; }
+  .msg { margin: 0; color: var(--soft); }
+  .score { font-size: 22px; font-weight: 700; margin: 0; }
+</style>
+</head>
+<body>
+<main>
+  <div>
+    <p class="eyebrow">Year 9 · Exit ticket · Functions</p>
+    <h1>Show what you know</h1>
+  </div>
+
+  <form id="ticket" class="card" novalidate>
+    <label class="name">Your full name
+      <input type="text" id="name" autocomplete="name" required maxlength="60">
+    </label>
+    <p class="msg">Use this program for every question. Answer on your own, in silence.</p>
+<pre><span class="kw">FUNCTION</span> AddTen(N : <span class="kw">INTEGER</span>) <span class="kw">RETURNS INTEGER</span>
+    <span class="kw">RETURN</span> N + 10
+<span class="kw">ENDFUNCTION</span>
+
+X ← AddTen(5) * 2</pre>
+  </form>
+
+  <div id="questions"></div>
+
+  <div class="card">
+    <p class="q">4. In one sentence: what is the difference between a procedure and a function?</p>
+    <textarea id="q4" maxlength="400"></textarea>
+  </div>
+
+  <button id="send" type="button">Submit</button>
+  <p id="status" class="msg" role="status"></p>
+  <div id="result" class="card" hidden></div>
+</main>
+
+<script>
+// ---- Settings: paste your web app URL (ends in /exec) ----
+const SCRIPT_URL = "PASTE_YOUR_WEB_APP_URL_HERE";
+const TICKET_ID = "Y9-L4-functions";
+
+const QUESTIONS = [
+  { id: "q1", text: "1. What value is stored in X?", correct: "B",
+    options: { A: "15", B: "30", C: "25", D: "10" },
+    feedback: { good: "Correct. AddTen(5) returns 15, then 15 × 2 = 30.",
+                bad: "Not quite. First AddTen(5) returns 5 + 10 = 15. Then the rest of the line runs: 15 × 2 = 30." } },
+  { id: "q2", text: "2. Why can’t we write CALL AddTen(5)?", correct: "A",
+    options: { A: "A function returns a value, which must be stored or used in a line", B: "A function can only be used once", C: "AddTen has no parameter", D: "CALL only works inside an OUTPUT" },
+    feedback: { good: "Correct. The returned value has to go somewhere, so a function is used inside a line, e.g. X ← AddTen(5).",
+                bad: "Not quite. CALL is for procedures. A function gives a value back, so it is used inside a line where the value can be stored, output or used." } },
+  { id: "q3", text: "3. Which line uses AddTen correctly?", correct: "C",
+    options: { A: "CALL AddTen(5)", B: "AddTen(5)", C: "Total ← AddTen(5) + 1", D: 'OUTPUT "AddTen(5)"' },
+    feedback: { good: "Correct. The returned value (15) is used in a calculation and stored in Total.",
+                bad: "Not quite. A runs it like a procedure, B throws the returned value away, and D outputs the text, not the result." } }
+];
+
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const holder = document.getElementById("questions");
+QUESTIONS.forEach(q => {
+  const card = document.createElement("div");
+  card.className = "card";
+  card.innerHTML = `<p class="q">${esc(q.text)}</p><div class="opts">` +
+    Object.entries(q.options).map(([k, v]) =>
+      `<label class="opt"><input type="radio" name="${q.id}" value="${k}"><span><b>${k}</b>&nbsp; <code>${esc(v)}</code></span></label>`).join("") +
+    `</div><p class="fb" id="fb-${q.id}" hidden></p>`;
+  holder.appendChild(card);
+});
+
+const btn = document.getElementById("send");
+const status = document.getElementById("status");
+btn.addEventListener("click", async () => {
+  const name = document.getElementById("name").value.trim();
+  const answers = {};
+  for (const q of QUESTIONS) {
+    const pick = document.querySelector(`input[name="${q.id}"]:checked`);
+    answers[q.id] = pick ? pick.value : "";
+  }
+  if (!name) { status.textContent = "Please type your full name."; return; }
+  const missing = QUESTIONS.filter(q => !answers[q.id]).map(q => q.text.split(".")[0]);
+  if (missing.length) { status.textContent = "Please answer question " + missing.join(", ") + "."; return; }
+
+  btn.disabled = true;
+  status.textContent = "Sending…";
+  const payload = { ticket: TICKET_ID, name, answers, q4: document.getElementById("q4").value.trim() };
+  let sent = true;
+  try {
+    await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
+  } catch (e) { sent = false; }
+
+  let score = 0;
+  QUESTIONS.forEach(q => {
+    const ok = answers[q.id] === q.correct;
+    if (ok) score++;
+    const fb = document.getElementById("fb-" + q.id);
+    fb.hidden = false; fb.className = "fb " + (ok ? "good" : "bad");
+    fb.textContent = ok ? q.feedback.good : q.feedback.bad;
+  });
+  document.querySelectorAll("input, textarea").forEach(el => el.disabled = true);
+  const res = document.getElementById("result");
+  res.hidden = false;
+  res.innerHTML = `<p class="score">${score} / ${QUESTIONS.length}</p>` +
+    `<p class="msg">${sent ? "Sent. Read the feedback under each question, then close this page." :
+      "Your answers could not be sent. Tell your teacher and show them this screen."}</p>`;
+  status.textContent = "";
+  btn.hidden = true;
+  res.scrollIntoView({ behavior: "smooth" });
+});
+</script>
+</body>
+</html>
